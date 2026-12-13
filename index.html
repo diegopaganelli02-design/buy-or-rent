@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14224a">
 <title>Buy or Rent? · The Consumer Challenge</title>
-<meta name="claude:search" content="Gioco multiplayer da aula sul comprare o noleggiare: ogni giocatore ha 1.000 euro, sceglie se comprare o prenotare cinque prodotti e affronta 15 eventi casuali. Si può provare da soli contro tre bot dal telefono. Stile quiz in classe con QR code, schermo per il proiettore e classifica finale.">
+<meta name="claude:search" content="Gioco multiplayer da aula sul comprare o noleggiare: ogni giocatore ha 1.000 euro, sceglie se comprare o prenotare cinque prodotti e affronta 20 eventi casuali. Si può provare da soli contro tre bot dal telefono. Stile quiz in classe con QR code, schermo per il proiettore e classifica finale.">
 <style>
 :root{
   --navy:#14224a; --navy2:#1d2f63; --blue:#2350e6; --blue-soft:#e6ecff;
@@ -190,7 +190,7 @@ const FIREBASE_CONFIG = {
 
 const BUDGET = 1000;
 const TURN_SECONDS = 20;
-const EVENTS_PER_GAME = 15;
+const EVENTS_PER_GAME = 20;
 
 const PRODUCTS = {
   abito:  {name:'Abito elegante',      short:'Abito',  emoji:'👔', buy:350, pre:100, lm:120},
@@ -421,7 +421,7 @@ function hostSetup(errMsg){
   app.innerHTML = `<div class="setup">
     ${phone ? `<div class="pl-hero"><h1>BUY OR<br>RENT?</h1><div class="sub">THE CONSUMER CHALLENGE</div></div>
     <div class="card" style="padding:18px;border:2px solid var(--green)"><b>Stai guardando dal telefono</b>
-      <p class="muted" style="margin:6px 0 12px">Prova subito il gioco come partecipante: scegli cosa comprare o noleggiare e affronta i 15 eventi contro 3 bot.</p>
+      <p class="muted" style="margin:6px 0 12px">Prova subito il gioco come partecipante: scegli cosa comprare o noleggiare e affronta i 20 eventi contro 3 bot.</p>
       <button class="btn green block" id="solo2">Gioca adesso</button></div>
     <div style="height:12px"></div>` : ''}
     <div class="kicker">Prima configurazione</div>
@@ -459,7 +459,7 @@ async function hostStart(){
     app.innerHTML = `<div class="setup">
       <div class="pl-hero"><h1>BUY OR<br>RENT?</h1><div class="sub">THE CONSUMER CHALLENGE</div></div>
       <div class="card" style="padding:18px;border:2px solid var(--green)"><b>Prova il gioco da qui</b>
-        <p class="muted" style="margin:6px 0 12px">Scegli cosa comprare o noleggiare e affronta i 15 eventi contro 3 bot.</p>
+        <p class="muted" style="margin:6px 0 12px">Scegli cosa comprare o noleggiare e affronta i 20 eventi contro 3 bot.</p>
         <button class="btn green block" id="solo">Gioca adesso</button></div>
       <div class="card" style="padding:18px"><b>Partita in aula</b>
         <p class="muted" style="margin:6px 0 12px">Apri questo stesso link dal computer collegato al proiettore: comparirà il QR code da far scansionare ai giocatori.</p>
