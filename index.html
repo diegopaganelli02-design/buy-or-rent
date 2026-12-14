@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14224a">
 <title>Buy or Rent? · The Consumer Challenge</title>
-<meta name="claude:search" content="Gioco multiplayer da aula sul comprare o noleggiare: ogni giocatore ha 1.000 euro, sceglie se comprare o prenotare cinque prodotti e affronta 20 eventi casuali. Si può provare da soli contro tre bot dal telefono. Stile quiz in classe con QR code, schermo per il proiettore e classifica finale.">
+<meta name="claude:search" content="Gioco multiplayer da aula sul comprare o noleggiare: ogni giocatore ha 1.000 euro, sceglie se comprare o prenotare sette prodotti e affronta 20 eventi casuali. Si può provare da soli contro tre bot dal telefono. Stile quiz in classe con QR code, schermo per il proiettore e classifica finale.">
 <style>
 :root{
   --navy:#14224a; --navy2:#1d2f63; --blue:#2350e6; --blue-soft:#e6ecff;
@@ -68,6 +68,11 @@ input,textarea{font:inherit}
 .ev-card .t{font-size:4.6vw;font-weight:900;line-height:1;letter-spacing:-.02em}
 .ev-card .d{font-size:1.8vw;color:var(--muted);font-weight:500;max-width:60vw}
 .reqs{display:flex;flex-wrap:wrap;gap:1vw}
+.ill{flex:none;aspect-ratio:1;display:grid;place-items:center}
+.ill svg{width:100%;height:100%;display:block}
+.ill-fb{font-size:3em;line-height:1;text-align:center}
+.ev-top{display:flex;gap:2vw;align-items:center;justify-content:space-between}
+.ev-top .ill{width:15vw}
 .req{display:flex;align-items:center;gap:.8vw;background:var(--blue-soft);border-radius:16px;padding:1vw 1.4vw;font-size:1.7vw;font-weight:900;color:var(--navy)}
 .req .e{font-size:2.6vw}
 .req small{display:block;font-size:1vw;font-weight:700;color:var(--muted)}
@@ -96,11 +101,11 @@ input,textarea{font:inherit}
 .tag.Noleggio{background:var(--blue-soft);color:var(--blue)}
 .tag.Risparmio{background:var(--amber-soft);color:#a86a00}
 .tag.Mista{background:#efe9ff;color:#6a3fd1}
-.pricegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:1vw}
-.pg{background:#fff;border-radius:16px;padding:1.2vw;text-align:center}
+.pricegrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.8vw}
+.pg{background:#fff;border-radius:16px;padding:1vw .8vw;text-align:center}
 .pg .e{font-size:3vw}
 .pg .n{font-weight:900;font-size:1.25vw;margin:.3vw 0 .6vw}
-.pg .r{display:flex;justify-content:space-between;font-size:1vw;font-weight:600;color:var(--muted);padding:.2vw 0}
+.pg .r{display:flex;justify-content:space-between;gap:.4vw;font-size:.9vw;font-weight:600;color:var(--muted);padding:.2vw 0}
 .pg .r b{color:var(--ink)}
 .setup{max-width:720px;margin:6vh auto;padding:0 20px;display:flex;flex-direction:column;gap:16px}
 .setup textarea,.setup input[type=text]{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;background:#fff}
@@ -146,6 +151,10 @@ input,textarea{font:inherit}
 .sumrow b.neg{color:var(--red)}
 .evp{padding:18px;display:flex;flex-direction:column;gap:12px}
 .evp .t{font-size:1.7rem;font-weight:900;line-height:1.05}
+.evp .top{display:flex;gap:12px;align-items:center}
+.evp .top .ill{width:92px}
+.evp .top .ill-fb{font-size:2rem}
+.mixnote{font-size:.82rem;font-weight:800;color:var(--blue);background:var(--blue-soft);border-radius:8px;padding:6px 10px;align-self:flex-start}
 .evp .d{color:var(--muted);font-weight:500}
 .need{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
 .need .e{font-size:1.5rem}
@@ -198,8 +207,11 @@ const PRODUCTS = {
   bici:   {name:'Mountain bike',       short:'Bici',   emoji:'🚵', buy:400, pre:55,  lm:70},
   zaino:  {name:'Zaino tecnico',       short:'Zaino',  emoji:'🎒', buy:120, pre:20,  lm:25},
   scarpe: {name:'Scarpe sportive',     short:'Scarpe', emoji:'👟', buy:150, pre:35,  lm:45},
+  borsa:  {name:'Borsa di lusso',      short:'Borsa',  emoji:'👜', buy:500, pre:80,  lm:100},
+  giubbotto:{name:'Giubbotto pesante', short:'Giubbotto', emoji:'🧥', buy:250, pre:40, lm:55},
 };
 const PIDS = Object.keys(PRODUCTS);
+const BUY_ALL = PIDS.reduce((t,pid)=>t + PRODUCTS[pid].buy, 0); // costo per comprare tutto il catalogo
 
 const EVENTS = {
   1:{t:'Matrimonio',d:'Sei invitato a una cerimonia di famiglia con ricevimento elegante.',req:{abito:1}},
@@ -237,13 +249,143 @@ const EVENTS = {
   33:{t:'Corsa di beneficenza',d:'Corri per raccogliere fondi a favore di un’associazione.',req:{scarpe:1}},
   34:{t:'Giornata fitness',d:'Provi un programma di allenamento di gruppo di un giorno.',req:{scarpe:1}},
   35:{t:'Trekking panoramico',d:'Cammini su un sentiero facile con acqua e accessori.',req:{scarpe:1,zaino:1}},
+  // --- nuovi eventi: Borsa di lusso
+  bag_01:{t:'Sfilata di moda',d:'Hai ricevuto un invito a una sfilata e vuoi completare il tuo look con una borsa di lusso.',req:{borsa:1}},
+  bag_02:{t:'Aperitivo esclusivo',d:'Sei invitato a un aperitivo in una location esclusiva. Per il tuo look ti serve una borsa di lusso.',req:{borsa:1}},
+  bag_03:{t:'Inaugurazione di una boutique',d:'Partecipa all’inaugurazione di una nuova boutique di moda con una borsa di lusso.',req:{borsa:1}},
+  bag_04:{t:'Shooting di moda',d:'Ti hanno invitato a uno shooting fotografico e ti serve una borsa di lusso come accessorio.',req:{borsa:1}},
+  bag_05:{t:'Evento di networking',d:'Partecipa a un incontro di networking nel settore della moda con una borsa di lusso.',req:{borsa:1}},
+  bag_06:{t:'Festa di compleanno elegante',d:'Sei invitato a una festa in una location elegante e vuoi portare una borsa di lusso.',req:{borsa:1}},
+  bag_07:{t:'Vernissage in galleria',d:'Hai ricevuto un invito all’apertura di una mostra d’arte e ti serve una borsa di lusso.',req:{borsa:1}},
+  // --- nuovi eventi: Giubbotto pesante
+  jacket_01:{t:'Giornata sulla neve',d:'I tuoi amici organizzano una giornata sulla neve: ti serve un giubbotto pesante.',req:{giubbotto:1}},
+  jacket_02:{t:'Mercatini di Natale',d:'Trascorri la giornata tra i mercatini di Natale, nonostante le basse temperature.',req:{giubbotto:1}},
+  jacket_03:{t:'Concerto invernale all’aperto',d:'Hai un biglietto per un concerto all’aperto in una serata molto fredda.',req:{giubbotto:1}},
+  jacket_04:{t:'Visita a un borgo di montagna',d:'Parti per una visita giornaliera a un borgo di montagna durante l’inverno.',req:{giubbotto:1}},
+  jacket_05:{t:'Passeggiata sul lungomare d’inverno',d:'Gli amici organizzano una passeggiata sul mare in una giornata fredda e ventosa.',req:{giubbotto:1}},
+  jacket_06:{t:'Festa all’aperto in inverno',d:'Sei invitato a una festa in una location all’aperto durante una serata invernale.',req:{giubbotto:1}},
+  jacket_07:{t:'Giornata in una città nordica',d:'Visiti una città molto fredda per un giorno e ti serve un giubbotto pesante.',req:{giubbotto:1}},
+  // --- nuovi eventi misti (con i 5 misti originali: 14, 18, 27, 28, 35 → 9 in tutto)
+  mixed_01:{t:'Escursione giornaliera in montagna',d:'Parti per un’escursione di un giorno in montagna. Ti servono un giubbotto pesante e uno zaino tecnico.',req:{giubbotto:1,zaino:1}},
+  mixed_05:{t:'Cena di gala',d:'Sei invitato a una cena di gala e devi completare il tuo look con un abito elegante e una borsa di lusso.',req:{abito:1,borsa:1}},
+  mixed_06:{t:'Fashion event invernale',d:'Partecipa a un evento di moda in una fredda giornata d’inverno: ti servono una borsa di lusso e un giubbotto pesante.',req:{borsa:1,giubbotto:1}},
+  mixed_09:{t:'Camminata invernale',d:'Partecipa a una camminata all’aperto in una giornata molto fredda. Ti servono scarpe sportive e un giubbotto pesante.',req:{scarpe:1,giubbotto:1}},
 };
+/* ===================== illustrazioni degli eventi (SVG generate in pagina) =====================
+   Stile flat: contorno navy uniforme, palette del sito. Ogni scena è un elenco di elementi
+   riutilizzabili [nome, x, y, scala]. Viene disegnata solo quando l'evento è mostrato.        */
+const IL = (() => {
+  const N='#14224a', B='#2350e6', BS='#b9c9ff', L='#e6ecff', W='#ffffff', G='#14804c', GL='#8fd1ad',
+        O='#e8960c', OL='#ffd27a', R='#cf3d3d', RL='#f6a6a6', GR='#a9b4d0';
+  const P = { // elementi base, disegnati intorno a (0,0) in circa 40×40
+    dress: `<path d="M-6-21h12l-1 11 13 29h-36l13-29z" fill="${R}"/><path d="M-7-10h14"/><path d="M-4-21l-2-4M4-21l2-4"/>`,
+    tent: `<path d="M-24 16h48"/><path d="M-20 16L0-17 20 16z" fill="${O}"/><path d="M-6 16L0 3l6 13z" fill="${N}"/><path d="M0-17l-3-5M0-17l3-5"/>`,
+    bike: `<circle cx="-13" cy="8" r="9" fill="${W}"/><circle cx="13" cy="8" r="9" fill="${W}"/><path d="M-13 8l8-14h13l5 14M-5-6l3 14 10-14M-8-9h7M13 8L8-6l2-7h5" stroke="${B}"/><circle cx="-2" cy="8" r="2" fill="${N}"/>`,
+    pack: `<path d="M-6-15q6-8 12 0"/><rect x="-12" y="-15" width="24" height="31" rx="7" fill="${G}"/><rect x="-8" y="2" width="16" height="10" rx="3" fill="${GL}"/><path d="M-6-6h12"/>`,
+    shoe: `<path d="M-19 7v-12q3-6 9-3l12 6q13 2 17 9z" fill="${B}"/><path d="M-20 7h40v5h-40z" fill="${W}"/><path d="M-8-5l2 4M-3-3l2 4"/>`,
+    bag: `<path d="M-8-4q0-13 8-13t8 13" fill="none"/><path d="M-16-4h32l-3 21h-26z" fill="${O}"/><path d="M-16 3h32"/><rect x="-4" y="0" width="8" height="6" rx="1" fill="${OL}"/>`,
+    jacket: `<path d="M-9-19h18l9 7v29h-8v-20 22h-20v-22 20h-8v-29z" fill="${B}"/><path d="M0-19v38M-10-6h20M-10 5h20" stroke="${L}"/><path d="M-5-19l5 5 5-5" fill="${BS}"/>`,
+    mountain: `<path d="M-32 18L-6-20 20 18z" fill="${BS}"/><path d="M-2 18l17-24 20 24z" fill="${L}"/>`,
+    snowmt: `<path d="M-32 18L-6-20 20 18z" fill="${BS}"/><path d="M-2 18l17-24 20 24z" fill="${L}"/><path d="M-14-8l8-12 8 12-4-2-4 4-4-4z" fill="${W}"/>`,
+    tree: `<path d="M0 18V6"/><circle cy="-4" r="12" fill="${G}"/>`,
+    pine: `<path d="M0 18v-6"/><path d="M0-20l12 18H4l9 12h-26l9-12h-8z" fill="${G}"/>`,
+    sun: `<circle r="8" fill="${OL}"/><path d="M0-14v-5M0 14v5M-14 0h-5M14 0h5M-10-10l-3-3M10 10l3 3M10-10l3-3M-10 10l-3 3"/>`,
+    moon: `<path d="M4-12a12 12 0 1 0 8 18 10 10 0 1 1-8-18z" fill="${OL}"/>`,
+    star: `<path d="M0-8l2.4 5 5.6.8-4 3.9 1 5.6L0 4.6-5 7.3l1-5.6-4-3.9 5.6-.8z" fill="${OL}"/>`,
+    flake: `<path d="M0-9v18M-8-4.5l16 9M-8 4.5l16-9" stroke="${B}"/>`,
+    note: `<ellipse cx="-4" cy="8" rx="5" ry="4" fill="${N}"/><path d="M1 8v-20l9 4"/>`,
+    cake: `<path d="M0-20v-6"/><path d="M0-27q3 3 0 4q-3-1 0-4z" fill="${O}"/><rect x="-16" y="-8" width="32" height="12" rx="2" fill="${W}"/><rect x="-20" y="4" width="40" height="14" rx="2" fill="${RL}"/><path d="M-16-2h32M-20 10h40" stroke="${R}"/><path d="M-2-20h4v12h-4z" fill="${BS}"/>`,
+    balloon: `<path d="M0 10q-3 6 2 12"/><ellipse cy="-4" rx="10" ry="13" fill="${R}"/><path d="M-2 9h4l-2 3z" fill="${R}"/>`,
+    camera: `<rect x="-18" y="-10" width="36" height="24" rx="4" fill="${GR}"/><path d="M-8-10l3-6h10l3 6"/><circle cy="2" r="8" fill="${L}"/><circle cy="2" r="3" fill="${N}"/><rect x="10" y="-6" width="5" height="3" fill="${OL}"/>`,
+    flash: `<path d="M0-12v-6M8-8l4-4M-8-8l-4-4M12 0h6M-12 0h-6" stroke="${O}"/>`,
+    frame: `<rect x="-18" y="-15" width="36" height="30" fill="${O}"/><rect x="-12" y="-9" width="24" height="18" fill="${BS}"/><path d="M-12 9l8-10 6 6 4-4 6 8z" fill="${G}"/><circle cx="6" cy="-4" r="2.5" fill="${OL}"/>`,
+    cocktail: `<path d="M-14-16h28L0 2z" fill="${BS}"/><path d="M-9-11h18" stroke="${B}"/><path d="M0 2v14M-8 16h16"/><circle cx="6" cy="-14" r="3" fill="${G}"/>`,
+    wine: `<path d="M-6-16h12q2 12-6 14-8-2-6-14z" fill="${R}"/><path d="M0-2v14M-5 12h10"/>`,
+    table: `<path d="M-26-2h52v8h-52z" fill="${W}"/><path d="M-20 6l-2 12M20 6l2 12"/><path d="M-26 6q26 8 52 0"/>`,
+    church: `<path d="M-14 18v-22h28v22z" fill="${W}"/><path d="M-17-4L0-18 17-4z" fill="${R}"/><path d="M0-18v-9M-4-23h8"/><path d="M-4 18v-9q4-5 8 0v9z" fill="${BS}"/>`,
+    house: `<path d="M-11 16v-14h22v14z" fill="${W}"/><path d="M-14 2L0-11 14 2z" fill="${R}"/><rect x="-3" y="6" width="6" height="10" fill="${BS}"/>`,
+    disco: `<path d="M0-22v8"/><circle cy="2" r="16" fill="${GR}"/><path d="M-16 2h32M-13-7h26M-13 11h26M0-14v32M-8-12q-3 14 0 28M8-12q3 14 0 28" stroke="${L}"/>`,
+    badge: `<path d="M0-19l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L0 9.7-11.2 15.6l2.1-12.5-9.1-8.9 12.6-1.8z" fill="${OL}"/>`,
+    gradcap: `<path d="M-22-6L0-15 22-6 0 3z" fill="${N}"/><path d="M-12-2v9q12 7 24 0v-9" fill="${N}"/><path d="M16-4v12" stroke="${O}"/><circle cx="16" cy="9" r="2.5" fill="${O}"/>`,
+    rings: `<circle cx="-6" r="10" fill="none" stroke="${O}" stroke-width="4"/><circle cx="7" r="10" fill="none" stroke="${OL}" stroke-width="4"/><path d="M-6-14l3-4h-6z" fill="${BS}"/>`,
+    books: `<rect x="-18" y="-14" width="10" height="30" fill="${B}"/><rect x="-8" y="-18" width="10" height="34" fill="${R}"/><path d="M4 16l6-32 9 2-6 32z" fill="${G}"/>`,
+    train: `<rect x="-24" y="-14" width="48" height="26" rx="6" fill="${B}"/><rect x="-18" y="-9" width="10" height="9" fill="${L}"/><rect x="-5" y="-9" width="10" height="9" fill="${L}"/><rect x="8" y="-9" width="10" height="9" fill="${L}"/><circle cx="-12" cy="14" r="4" fill="${N}"/><circle cx="12" cy="14" r="4" fill="${N}"/><path d="M-30 19h60"/>`,
+    bunting: `<path d="M-30-8q30 12 60 0"/><path d="M-24-5l4 10 4-8z" fill="${R}"/><path d="M-10-2l4 10 4-9z" fill="${OL}"/><path d="M4-2l4 9 4-10z" fill="${G}"/><path d="M18-5l4 8 4-10z" fill="${B}"/>`,
+    lights: `<path d="M-32-8q32 16 64 0"/><circle cx="-22" cy="-2" r="3" fill="${OL}"/><circle cx="-8" cy="2" r="3" fill="${R}"/><circle cx="8" cy="2" r="3" fill="${OL}"/><circle cx="22" cy="-2" r="3" fill="${G}"/>`,
+    waves: `<path d="M-30 0q7-7 15 0t15 0 15 0 15 0M-30 10q7-7 15 0t15 0 15 0 15 0" stroke="${B}"/>`,
+    wind: `<path d="M-24-6h30a6 6 0 1 0-6-6M-24 4h36a6 6 0 1 1-6 6" stroke="${GR}"/>`,
+    stage: `<path d="M-28 10h56v8h-56z" fill="${N}"/><path d="M-28-20h56v6q-14 6-28 0-14 6-28 0z" fill="${R}"/><path d="M-28-14v24M28-14v24"/>`,
+    path: `<path d="M-6 20q-4-10 6-16t2-18h6q4 10-4 18t-2 16z" fill="${OL}"/>`,
+    snowpath: `<path d="M-6 20q-4-10 6-16t2-18h6q4 10-4 18t-2 16z" fill="${W}"/>`,
+    skyline: `<path d="M-30 18v-20h10v-10h10v30h6v-24h12v12h8v-18h12v30z" fill="${BS}"/><path d="M-26 0h4M-6-8h4M12-10h4M24 0h2" stroke="${W}"/>`,
+    nordic: `<path d="M-30 18v-16l6-10 6 10v-6l6-10 6 10v16h4v-20l7-12 7 12v20h4v-14l5-8 5 8v14z" fill="${BS}"/><path d="M-30 2l6-10 6 10M-12-4l6-10 6 10M4-2l7-12 7 12" stroke="${W}"/>`,
+    person: `<circle cy="-12" r="6" fill="${OL}"/><path d="M-9 18v-14q9-8 18 0v14z" fill="${B}"/>`,
+    person2: `<circle cy="-12" r="6" fill="${OL}"/><path d="M-9 18v-14q9-8 18 0v14z" fill="${G}"/>`,
+    runway: `<path d="M-10-16h20l14 34h-48z" fill="${L}"/><path d="M0-16v34" stroke="${BS}"/>`,
+    shop: `<rect x="-22" y="-6" width="44" height="24" fill="${W}"/><path d="M-24-6h48l-4-10h-40z" fill="${R}"/><path d="M-14-16l-2 10M-4-16v10M6-16l1 10M16-16l2 10" stroke="${W}"/><rect x="-16" y="0" width="22" height="14" fill="${L}"/><rect x="10" y="2" width="8" height="16" fill="${BS}"/>`,
+    trophy: `<path d="M-10-16h20v8q0 12-10 12t-10-12z" fill="${OL}"/><path d="M-10-12h-6q0 8 7 8M10-12h6q0 8-7 8"/><path d="M0 4v8M-8 16h16v-4h-16z" fill="${O}"/>`,
+    hurdle: `<path d="M-18 18v-24M18 18v-24"/><path d="M-20-12h40v7h-40z" fill="${W}"/><path d="M-12-12v7M0-12v7M12-12v7" stroke="${R}" stroke-width="4"/>`,
+    heart: `<path d="M0 14L-14 0a8 8 0 0 1 14-10 8 8 0 0 1 14 10z" fill="${R}"/>`,
+    dumbbell: `<path d="M-14 0h28"/><rect x="-22" y="-9" width="7" height="18" rx="2" fill="${N}"/><rect x="15" y="-9" width="7" height="18" rx="2" fill="${N}"/>`,
+    flag: `<path d="M-10 20v-36"/><path d="M-10-16h22v14h-22z" fill="${W}"/><path d="M-10-16h5.5v7h-5.5zM1-16h5.5v7H1zM-4.5-9h5.5v7h-5.5zM6.5-9h5.5v7h-5.5z" fill="${N}"/>`,
+    rocks: `<path d="M-20 14q0-10 10-10t10 10zM2 14q2-7 9-7t9 7z" fill="${GR}"/>`,
+    stall: `<path d="M-22-14h44l4 8h-52z" fill="${R}"/><path d="M-14-14l-2 8M-4-14v8M6-14l1 8M16-14l2 8" stroke="${W}"/><path d="M-20-6v24M20-6v24"/><rect x="-22" y="4" width="44" height="8" fill="${O}"/>`,
+    museum: `<path d="M-22-6L0-18 22-6z" fill="${L}"/><path d="M-20 18h40v-4h-40zM-20-6h40v4h-40z" fill="${W}"/><path d="M-14-2v16M-5-2v16M5-2v16M14-2v16" stroke-width="3"/>`,
+    medal: `<path d="M-6-18l6 10 6-10" stroke="${B}"/><circle cy="2" r="9" fill="${OL}"/><path d="M0-2l1.5 3h3l-2.5 2 1 3-3-2-3 2 1-3-2.5-2h3z" fill="${O}"/>`,
+    road: `<path d="M-30 18q20-14 60-6v6z" fill="${GR}"/><path d="M-18 13q12-6 24-6" stroke="${W}" stroke-dasharray="4 4"/>`,
+    fire: `<path d="M-8 16h16"/><path d="M0 12q-9-4-4-14 1 6 4 4-2-8 5-12 0 8 3 12 2 8-8 10z" fill="${O}"/>`,
+    snow: `<g stroke="${B}"><path d="M-22-14v6M-25-11h6M14-18v6M11-15h6M24 6v6M21 9h6M-26 10v6M-29 13h6"/></g>`,
+  };
+  const S = { // scene: [elemento, x, y, scala]
+    1:[['rings',42,50,1],['dress',78,62,.9]], 2:[['balloon',34,40,.9],['cake',56,76,.9],['dress',88,64,.8]],
+    3:[['church',46,62,1.1],['dress',86,66,.8]], 4:[['disco',60,48,1.1],['note',26,82,.8],['note',94,84,.8]],
+    5:[['badge',44,46,1],['dress',82,64,.9],['star',26,84,.7]], 6:[['skyline',60,34,.7],['table',60,90,1],['wine',46,70,.75],['wine',74,70,.75]],
+    7:[['gradcap',52,48,1.1],['cocktail',88,78,.8]], 8:[['stage',58,44,.9],['tent',62,86,.8]],
+    9:[['tent',60,78,1.1],['moon',86,30,.8],['star',32,30,.7],['star',52,22,.5]], 10:[['sun',88,30,.8],['tent',52,66,1],['waves',60,96,.8]],
+    11:[['road',60,84,1.2],['tent',48,58,.9],['sun',88,32,.7]], 12:[['pine',28,66,.9],['tent',62,72,1],['pine',96,70,.8]],
+    13:[['bunting',60,30,1],['tent',56,76,1],['flag',94,80,.7]], 14:[['mountain',60,56,1.1],['tent',44,84,.7],['pack',80,84,.6],['shoe',90,100,.5]],
+    15:[['person',34,58,.8],['bike',66,82,1],['person2',96,58,.8]], 16:[['mountain',60,44,1.2],['bike',60,90,.9]],
+    17:[['flag',30,56,1],['bike',70,78,1]], 18:[['tent',36,56,.9],['bike',72,86,.9]],
+    19:[['tree',30,52,.9],['path',60,64,1.3],['bike',84,90,.7]], 20:[['house',32,56,1],['house',66,48,.9],['bike',60,92,.8]],
+    21:[['rocks',60,90,1.1],['bike',60,64,1.1]], 22:[['books',40,64,1],['pack',82,68,1]],
+    23:[['skyline',60,46,1],['pack',60,84,.9]], 24:[['sun',30,34,.7],['tree',92,60,.8],['pack',56,72,1.1]],
+    25:[['train',58,52,1],['pack',86,90,.7]], 26:[['museum',50,52,1.1],['pack',92,84,.7]],
+    27:[['pine',30,60,.9],['pack',66,64,.9],['shoe',72,100,.6]], 28:[['note',30,40,.8],['tent',46,80,.8],['pack',88,76,.8]],
+    29:[['skyline',60,48,1.1],['shoe',60,92,1]], 30:[['tree',32,56,1],['dumbbell',84,58,.8],['shoe',62,96,.8]],
+    31:[['trophy',44,52,1.2],['shoe',84,88,.8]], 32:[['hurdle',52,58,1.2],['shoe',84,96,.6]],
+    33:[['heart',60,46,1.3],['shoe',60,94,.9]], 34:[['dumbbell',60,46,1.2],['shoe',60,90,1]],
+    35:[['snowmt',60,50,1.1],['shoe',44,96,.6],['pack',86,90,.6]],
+    bag_01:[['runway',50,72,1.2],['person',50,46,.8],['bag',92,88,.7]], bag_02:[['cocktail',42,56,1.1],['bag',84,84,.9]],
+    bag_03:[['shop',58,58,1.2],['bag',42,72,.5]], bag_04:[['camera',46,54,1.1],['flash',46,48,1],['bag',88,88,.8]],
+    bag_05:[['person',34,60,1],['person2',70,60,1],['bag',96,90,.6]], bag_06:[['balloon',30,40,.9],['cake',58,74,.9],['bag',94,90,.6]],
+    bag_07:[['frame',50,48,1.2],['bag',86,90,.8]],
+    jacket_01:[['snowmt',60,50,1.2],['jacket',60,88,.8]], jacket_02:[['lights',60,24,1],['stall',58,70,1.1],['snow',60,60,1]],
+    jacket_03:[['stage',60,72,1],['note',86,30,.7],['snow',60,46,1.1]], jacket_04:[['snowmt',60,46,1.2],['house',40,86,.9],['house',78,88,.8]],
+    jacket_05:[['wind',62,38,1.1],['waves',60,84,1.1]], jacket_06:[['lights',60,30,1],['cocktail',44,78,.8],['snow',72,74,1]],
+    jacket_07:[['nordic',60,62,1.2],['snow',60,54,1.1]],
+    mixed_01:[['mountain',60,44,1.1],['jacket',40,86,.7],['pack',82,86,.7]],
+    mixed_05:[['table',60,94,1],['dress',40,58,.8],['bag',84,62,.8]],
+    mixed_06:[['bag',40,64,.9],['jacket',84,64,.8],['flake',60,24,1]],
+    mixed_09:[['snowpath',60,70,1.4],['jacket',36,58,.7],['shoe',86,96,.6],['flake',90,28,.8]],
+  };
+  const head = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" fill="none" stroke="#14224a" stroke-linecap="round" stroke-linejoin="round">';
+  const ring = '<circle cx="60" cy="60" r="56" fill="#e6ecff" stroke="none"/>';
+  return function svg(id, ev){
+    const sc = S[id];
+    if (!sc){ // ripiego: icone dei prodotti richiesti
+      const em = Object.keys((ev||{}).req||{}).map(p=>PRODUCTS[p].emoji).join(' ');
+      return `<div class="ill-fb">${em}</div>`;
+    }
+    return head + ring + sc.map(([n,x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})" stroke-width="${(2.6/s).toFixed(2)}">${P[n]||''}</g>`).join('') + '</svg>';
+  };
+})();
+
 
 /* ===================== utilità ===================== */
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur = n => (Math.round(n)).toLocaleString('it-IT') + ' €';
+const eur = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
 const pad2 = n => String(n).padStart(2,'0');
 const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
 const params = new URLSearchParams(location.search);
@@ -281,17 +423,24 @@ function quote(player, ev){
   }
   return {cost, useDays, parts, type: cost>0 ? 'lm' : (usedPre ? 'pre' : 'own')};
 }
-// Aggiornamento (multi-path, relativo al giocatore) per "Partecipa"
-function joinUpdate(player, ev, idx){
-  const q = quote(player, ev);
-  if (q.cost > (player.budget ?? BUDGET)) return null;
-  const u = {};
-  u['budget'] = (player.budget ?? BUDGET) - q.cost;
-  u['points'] = (player.points || 0) + 1;
-  u['spent/lm'] = ((player.spent||{}).lm || 0) + q.cost;
-  for (const [pid, n] of Object.entries(q.useDays)) u['inv/'+pid+'/days'] = ((player.inv||{})[pid].days || 0) - n;
-  u['ans/e'+idx] = {a:'join', t:q.type, c:q.cost};
-  return u;
+// Applica "Partecipa" al giocatore e restituisce il nuovo stato, oppure undefined se non si può
+function applyJoin(player, ev, idx){
+  if (!player || (player.ans && player.ans['e'+idx])) return undefined;     // già risposto: niente doppi addebiti
+  const q = quote(player, ev), budget = player.budget ?? BUDGET;
+  if (q.cost > budget) return undefined;                                      // niente saldo negativo
+  const p = JSON.parse(JSON.stringify(player));
+  p.inv = p.inv || {}; p.spent = p.spent || {}; p.ans = p.ans || {};
+  p.budget = budget - q.cost;
+  p.points = (p.points || 0) + 1;
+  p.spent.lm = (p.spent.lm || 0) + q.cost;
+  for (const [pid, n] of Object.entries(q.useDays)) p.inv[pid].days = (p.inv[pid].days || 0) - n;
+  p.ans['e'+idx] = {a:'join', t:q.type, c:q.cost};
+  return p;
+}
+function applySkip(player, idx){
+  if (!player || (player.ans && player.ans['e'+idx])) return undefined;
+  const p = JSON.parse(JSON.stringify(player)); p.ans = p.ans || {}; p.ans['e'+idx] = {a:'skip'};
+  return p;
 }
 function cartCost(cart){
   let buy=0, pre=0;
@@ -343,6 +492,10 @@ class FireBackend {
   remove(p){ return this.db.ref(p).remove(); }
   async get(p){ return (await this.db.ref(p).get()).val(); }
   on(p, cb){ const r = this.db.ref(p), h = s => cb(s.val()); r.on('value', h); return () => r.off('value', h); }
+  async txn(p, fn){ // lettura-modifica-scrittura atomica: fn restituisce il nuovo valore o undefined per annullare
+    const r = await this.db.ref(p).transaction(cur => cur === null ? null : fn(cur), undefined, false);
+    return r.committed;
+  }
 }
 class LocalBackend { // stesso browser, più schede: per provare senza Firebase
   constructor(memOnly){
@@ -365,6 +518,7 @@ class LocalBackend { // stesso browser, più schede: per provare senza Firebase
   async update(p, obj){ const t = this._load(); for (const [k,v] of Object.entries(obj)) this._put(t, p+'/'+k, v); this._save(t); }
   async remove(p){ return this.set(p, null); }
   async get(p){ const v = this._at(this._load(), p); return v===undefined ? null : JSON.parse(JSON.stringify(v)); }
+  async txn(p, fn){ const t = this._load(), cur = this._at(t, p); if (cur==null) return false; const nv = fn(JSON.parse(JSON.stringify(cur))); if (nv===undefined) return false; this._put(t, p, nv); this._save(t); return true; }
   on(p, cb){
     const s = {p, cb, last:undefined}; this.subs.add(s);
     setTimeout(()=>this._fire(s, this._load()), 0);
@@ -585,7 +739,7 @@ function hostShop(){
   app.innerHTML = hostShell(`
     <div><div class="kicker">02 · Shopping iniziale</div>
     <div class="bigtitle" style="margin-top:.6vw">Costruisci il tuo inventario</div>
-    <p class="muted" style="font-size:1.4vw;margin-top:.6vw">Compra (uso illimitato), prenota giorni di noleggio o tieni i soldi. Gli eventi sono ancora segreti. Comprare tutto costerebbe 1.100 €.</p></div>
+    <p class="muted" style="font-size:1.4vw;margin-top:.6vw">Compra (uso illimitato), prenota giorni di noleggio o tieni i soldi. Gli eventi sono ancora segreti. Comprare tutto costerebbe ${eur(BUY_ALL)}.</p></div>
     <div class="pricegrid">${PIDS.map(pid=>{const p=PRODUCTS[pid];return `<div class="pg"><div class="e">${p.emoji}</div><div class="n">${esc(p.name)}</div>
       <div class="r">Acquisto <b>${eur(p.buy)}</b></div><div class="r">Prenotato / g <b>${eur(p.pre)}</b></div><div class="r">Last minute / g <b>${eur(p.lm)}</b></div></div>`}).join('')}</div>
     <div id="pbox"></div>
@@ -599,7 +753,7 @@ function hostShop(){
   hostPlayersBox();
 }
 function startGame(){
-  const ids = Object.keys(EVENTS).map(Number);
+  const ids = Object.keys(EVENTS); // estratti una sola volta dall'host, condivisi con tutti
   for (let i=ids.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [ids[i],ids[j]] = [ids[j],ids[i]]; }
   const order = ids.slice(0, EVENTS_PER_GAME);
   B.set(R('state'), {phase:'event', idx:0, order, deadline: B.now() + TURN_SECONDS*1000});
@@ -611,10 +765,12 @@ function hostEvent(){
   app.innerHTML = hostShell(`
     <div class="ev-host">
       <div class="ev-card">
-        <div class="kicker">Evento ${pad2(s.idx+1)} / ${EVENTS_PER_GAME}</div>
-        <div class="t">${esc(ev.t)}</div>
-        <div class="d">${esc(ev.d)}</div>
-        <div class="kicker" style="color:var(--muted);margin-top:.6vw">Richiesto · +1 punto</div>
+        <div class="ev-top"><div style="display:flex;flex-direction:column;gap:1.2vw">
+          <div class="kicker">Evento ${pad2(s.idx+1)} / ${EVENTS_PER_GAME}${Object.keys(ev.req).length>1?' · evento misto':''}</div>
+          <div class="t">${esc(ev.t)}</div>
+          <div class="d">${esc(ev.d)}</div></div>
+          <div class="ill">${IL(s.order[s.idx], ev)}</div></div>
+        <div class="kicker" style="color:var(--muted);margin-top:.6vw">${Object.keys(ev.req).length>1?'Servono tutti · +1 punto':'Richiesto · +1 punto'}</div>
         <div class="reqs">${reqChipsHTML(ev)}</div>
       </div>
       <div class="timer"><div class="lbl">Secondi</div><div class="s" id="secs">${TURN_SECONDS}</div>
@@ -710,7 +866,7 @@ function addBots(){
   for (let i=0;i<3;i++){
     const name = 'Bot ' + (BOT_NAMES.find(n=>!used.has('Bot '+n)) || uid().slice(0,3)); used.add(name);
     const cart = {}; let tries = 0;
-    do { PIDS.forEach(pid=>{ const r = Math.random(); cart[pid] = r<.35 ? {m:'buy'} : r<.75 ? {m:'rent', d:1+Math.floor(Math.random()*3)} : {m:'none'}; }); tries++; }
+    do { PIDS.forEach(pid=>{ const r = Math.random(); cart[pid] = r<.2 ? {m:'buy'} : r<.65 ? {m:'rent', d:1+Math.floor(Math.random()*3)} : {m:'none'}; }); tries++; }
     while (cartCost(cart).tot > BUDGET && tries < 50);
     const cc = cartCost(cart).tot<=BUDGET ? cartCost(cart) : {buy:0,pre:0,tot:0};
     const inv = cartCost(cart).tot<=BUDGET ? cartToInv(cart) : cartToInv({});
@@ -724,9 +880,8 @@ function scheduleBots(){
       if (!H.state || H.state.phase!=='event' || H.state.idx!==idx) return;
       const p = await B.get(R('players/'+id)); if (!p || (p.ans && p.ans['e'+idx])) return;
       const q = quote(p, ev);
-      const want = q.cost===0 || (q.cost <= p.budget && Math.random() < .75);
-      const u = want ? joinUpdate(p, ev, idx) : null;
-      B.update(R('players/'+id), u || {['ans/e'+idx]: {a:'skip'}});
+      const want = q.cost===0 || (q.cost <= p.budget && Math.random() < .7);
+      B.txn(R('players/'+id), cur => (want && applyJoin(cur, ev, idx)) || applySkip(cur, idx));
     }, 1500 + Math.random()*6000);
   });
 }
@@ -894,19 +1049,23 @@ function plEvent(){
   const s = P.state, ev = EVENTS[s.order[s.idx]], me = P.me, q = quote(me, ev), budget = me.budget ?? BUDGET;
   const needs = q.parts.map(pt=>{
     const p = PRODUCTS[pt.pid]; let sub, c;
-    if (pt.kind==='own'){ sub = 'È tuo: nessun costo'; c = '0 €'; }
-    else if (!pt.miss){ sub = `Usi ${pt.use} ${pt.use>1?'giorni prenotati':'giorno prenotato'} (ne hai ${pt.have})`; c = '0 € ora'; }
-    else { sub = pt.use ? `Usi ${pt.use} g prenotato + ${pt.miss} g last minute × ${eur(p.lm)}` : `${pt.have===0 && !(P.me.inv||{})[pt.pid]?.days ? 'Non è tuo e non hai giorni prenotati' : 'Giorni prenotati finiti'}: last minute ${pt.miss} g × ${eur(p.lm)}`; c = eur(pt.cost); }
+    if (pt.kind==='own'){ sub = 'Acquistato: nessun costo'; c = '0 €'; }
+    else if (!pt.miss){ sub = `Prenotato: usi ${pt.use} ${pt.use>1?'giorni':'giorno'} (ne hai ${pt.have})`; c = '0 €'; }
+    else { sub = pt.use ? `Prenotato ${pt.use} g + da noleggiare ${pt.miss} g × ${eur(p.lm)}` : `${pt.have ? 'Giorni prenotati finiti' : 'Non tuo, nessun giorno prenotato'}: da noleggiare ${pt.miss} g × ${eur(p.lm)}`; c = eur(pt.cost); }
     return `<div class="need ${pt.kind}"><span class="e">${p.emoji}</span><div class="w">${esc(p.name)} · ${pt.days} ${pt.days>1?'giorni':'giorno'}<small>${sub}</small></div><div class="c">${c}</div></div>`;
   }).join('');
   const can = q.cost <= budget;
-  const label = q.type==='own' ? 'Partecipa gratis' : q.type==='pre' ? 'Partecipa · usa i giorni prenotati' : `Noleggia e partecipa · ${eur(q.cost)}`;
+  const mixed = q.parts.length > 1;
+  const label = q.cost===0 ? 'Partecipa gratuitamente' : `Noleggia e partecipa · ${eur(q.cost)}`;
+  const total = mixed && q.cost>0 ? `<div class="need lm"><span class="e">🧾</span><div class="w">Totale noleggi last minute</div><div class="c">${eur(q.cost)}</div></div>` : '';
   app.innerHTML = plShell(`
     <div class="bar light"><i id="pbar" style="width:100%"></i></div>
     <div class="card evp">
       <div class="kicker">Evento ${pad2(s.idx+1)} / ${EVENTS_PER_GAME} · <span id="psec">${TURN_SECONDS}</span> s</div>
-      <div class="t">${esc(ev.t)}</div><div class="d">${esc(ev.d)}</div>
-      ${needs}
+      <div class="top"><div class="ill">${IL(s.order[s.idx], ev)}</div><div class="t">${esc(ev.t)}</div></div>
+      <div class="d">${esc(ev.d)}</div>
+      ${mixed ? '<div class="mixnote">Evento misto: servono tutti i prodotti</div>' : ''}
+      ${needs}${total}
     </div>
     ${can ? '' : `<div class="note">Budget insufficiente: ti servono ${eur(q.cost)} e ne hai ${eur(budget)}. Puoi solo rinunciare.</div>`}
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:auto">
@@ -928,18 +1087,16 @@ async function answer(join){
   const idx = s.idx, ev = EVENTS[s.order[idx]];
   P.busy = true; app.querySelectorAll('button').forEach(b=>b.disabled=true);
   try {
-    const me = await B.get('rooms/'+P.room+'/players/'+P.pid); // dati freschi
-    if (me && !(me.ans && me.ans['e'+idx])){
-      const u = join ? joinUpdate(me, ev, idx) : null;
-      await B.update('rooms/'+P.room+'/players/'+P.pid, u || {['ans/e'+idx]: {a:'skip'}});
-    }
+    const path = 'rooms/'+P.room+'/players/'+P.pid;
+    const ok = await B.txn(path, me => join ? applyJoin(me, ev, idx) : applySkip(me, idx));
+    if (!ok && join){ const me = await B.get(path); if (me && !(me.ans && me.ans['e'+idx])) { toast('Budget insufficiente: non puoi partecipare.'); P.busy = false; P.view=''; return playerRender(); } }
   } catch(e){ toast('Errore: '+e.message); }
   P.busy = false;
 }
 function plAnswered(a){
   clearInterval(plTimer);
   const ok = a.a==='join';
-  const sub = !ok ? 'Nessuna spesa, nessun punto.' : a.t==='own' ? 'Hai usato un prodotto tuo: 0 €.' : a.t==='pre' ? 'Hai usato i giorni prenotati: 0 € ora.' : `Hai pagato il last minute: ${eur(a.c)}.`;
+  const sub = !ok ? 'Nessuna spesa, nessun punto.' : a.t==='own' ? 'Hai usato prodotti acquistati: nessun costo aggiuntivo.' : a.t==='pre' ? 'Hai usato i giorni prenotati: nessun costo aggiuntivo.' : `Hai pagato il last minute: ${eur(a.c)}.`;
   app.innerHTML = plShell(`<div class="card result"><div class="big">${ok?'✅':'🚫'}</div><div class="t">${ok?'Partecipi! +1 punto':'Hai rinunciato'}</div><p class="muted">${sub}</p></div>
     <div class="center" style="flex:0"><div class="spinner"></div><p class="muted">Aspetta gli altri giocatori…</p></div>`);
 }
